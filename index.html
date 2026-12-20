@@ -1,0 +1,1537 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NEXOWEB STUDIO — Experiencias Digitales que Conectan</title>
+  <meta name="description" content="Transformamos ideas en páginas web modernas, funcionales y diseñadas para hacer crecer negocios. Pasto, Nariño.">
+  <meta name="theme-color" content="#04070E">
+  <meta property="og:title" content="NEXOWEB STUDIO — Diseño y Desarrollo Web">
+  <meta property="og:description" content="Diseñamos experiencias digitales que conectan. Landing pages, catálogos digitales y tiendas online.">
+  <meta property="og:type" content="website">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <!-- GSAP & ScrollTrigger -->
+  <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+
+  <style>
+    /* ============================================================
+       1. DESIGN TOKENS & BASE
+       ============================================================ */
+    :root {
+      --bg: #04070E;
+      --bg-elevated: #080E1A;
+      --bg-card: #0B1220;
+      --border: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.14);
+      --text: #F8FAFC;
+      --text-secondary: #94A3B8;
+      --text-muted: #64748B;
+      --blue: #2563EB;
+      --accent: #00E5FF;
+      --accent-soft: rgba(0, 229, 255, 0.11);
+      --accent-border: rgba(0, 229, 255, 0.34);
+      --font-display: 'Space Grotesk', system-ui, sans-serif;
+      --font-body: 'Inter', system-ui, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+      --radius-md: 16px;
+      --radius-lg: 24px;
+      --container: 1200px;
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html {
+      scroll-behavior: smooth;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-body);
+      -webkit-font-smoothing: antialiased;
+      overflow-x: clip;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      overflow-x: clip;
+    }
+
+    body.modal-open { overflow: hidden; }
+
+    @media (pointer: fine) {
+      body.has-custom-cursor,
+      body.has-custom-cursor a,
+      body.has-custom-cursor button { cursor: none; }
+    }
+
+    img { max-width: 100%; display: block; }
+    a { color: inherit; text-decoration: none; }
+    button { font-family: inherit; cursor: pointer; }
+
+    .container {
+      width: 100%;
+      max-width: var(--container);
+      margin: 0 auto;
+      padding: 0 1.5rem;
+    }
+
+    #scroll-progress {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 2px;
+      width: 0%;
+      background: linear-gradient(90deg, var(--blue), var(--accent));
+      z-index: 1000;
+      pointer-events: none;
+    }
+
+    /* ============================================================
+       2. CURSOR PERSONALIZADO SUAVE
+       ============================================================ */
+    .cursor-dot, .cursor-ring {
+      position: fixed;
+      top: 0;
+      left: 0;
+      pointer-events: none;
+      z-index: 2000;
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      opacity: 0;
+      transition: opacity 0.25s ease, width 0.25s var(--ease), height 0.25s var(--ease), background 0.25s ease, border-color 0.25s ease;
+    }
+
+    .cursor-dot {
+      width: 6px;
+      height: 6px;
+      background: var(--accent);
+      box-shadow: 0 0 12px rgba(0, 229, 255, 0.8);
+    }
+
+    .cursor-ring {
+      width: 34px;
+      height: 34px;
+      border: 1px solid rgba(0, 229, 255, 0.45);
+      background: rgba(0, 229, 255, 0.02);
+    }
+
+    body.cursor-hover .cursor-ring {
+      width: 52px;
+      height: 52px;
+      border-color: var(--accent);
+      background: rgba(0, 229, 255, 0.08);
+    }
+
+    body.cursor-hover .cursor-dot { width: 4px; height: 4px; }
+
+    @media (pointer: coarse), (prefers-reduced-motion: reduce) {
+      .cursor-dot, .cursor-ring { display: none !important; }
+    }
+
+    /* ============================================================
+       3. HEADER & NAVEGACIÓN
+       ============================================================ */
+    .site-header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 200;
+      padding: 0.9rem 0;
+      background: rgba(4, 7, 14, 0.56);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      transition: background 0.35s ease, border-color 0.35s ease;
+    }
+
+    .site-header.is-scrolled {
+      background: rgba(4, 7, 14, 0.88);
+      border-bottom-color: rgba(255, 255, 255, 0.09);
+    }
+
+    .header-inner { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.6rem;
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 0.9rem;
+      letter-spacing: 0.09em;
+    }
+
+    .nav-links { display: flex; align-items: center; gap: 1.75rem; list-style: none; }
+    .nav-links a {
+      position: relative;
+      font-size: 0.86rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+      transition: color 0.25s ease;
+    }
+    .nav-links a::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      bottom: -4px;
+      width: 0;
+      height: 1px;
+      background: var(--accent);
+      transition: width 0.28s var(--ease);
+    }
+    .nav-links a:hover { color: var(--text); }
+    .nav-links a:hover::after { width: 100%; }
+
+    .header-actions { display: flex; align-items: center; gap: 0.75rem; }
+
+    .menu-toggle {
+      display: none;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+      width: 42px;
+      height: 42px;
+      border-radius: 10px;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      padding: 0.82rem 1.65rem;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      border: 1px solid transparent;
+      transition: transform 0.28s var(--ease), background 0.28s ease, border-color 0.28s ease, box-shadow 0.28s ease;
+      white-space: nowrap;
+    }
+    .btn-primary { background: var(--accent); color: #041018; box-shadow: 0 10px 30px rgba(0, 229, 255, 0.18); }
+    .btn-primary:hover { background: #33ECFF; transform: translateY(-2px); box-shadow: 0 14px 38px rgba(0, 229, 255, 0.3); }
+    .btn-secondary { background: rgba(255, 255, 255, 0.04); color: var(--text); border-color: var(--border-strong); backdrop-filter: blur(8px); }
+    .btn-secondary:hover { background: rgba(255, 255, 255, 0.09); border-color: rgba(0, 229, 255, 0.4); transform: translateY(-2px); }
+    .btn-sm { padding: 0.58rem 1.15rem; font-size: 0.82rem; }
+    .btn-full { width: 100%; }
+
+    .mobile-menu {
+      display: none;
+      position: fixed;
+      inset: 64px 0 0 0;
+      z-index: 190;
+      background: rgba(4, 7, 14, 0.98);
+      backdrop-filter: blur(18px);
+      padding: 2rem 1.5rem;
+      flex-direction: column;
+      gap: 1.1rem;
+      overflow-y: auto;
+    }
+    .mobile-menu.is-open { display: flex; }
+    .mobile-menu a { font-family: var(--font-display); font-size: 1.45rem; font-weight: 600; padding: 0.7rem 0; border-bottom: 1px solid var(--border); }
+
+    /* ============================================================
+       4. HERO — SIN INDICADOR INFERIOR DE SCROLL
+       ============================================================ */
+    .hero {
+      position: relative;
+      min-height: 100svh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 7rem 0 4.5rem;
+      overflow: hidden;
+    }
+
+    #hero-line-waves {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      opacity: 0.62;
+      pointer-events: none;
+      will-change: transform;
+    }
+
+    .hero-atmosphere {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      background:
+        radial-gradient(ellipse 65% 55% at 50% 45%, rgba(4, 7, 14, 0.15) 0%, rgba(4, 7, 14, 0.72) 72%, rgba(4, 7, 14, 0.96) 100%),
+        radial-gradient(circle at 50% 35%, rgba(37, 99, 235, 0.14), transparent 55%),
+        linear-gradient(180deg, rgba(4, 7, 14, 0.45) 0%, transparent 25%, rgba(4, 7, 14, 0.92) 100%);
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 2;
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 0 1.25rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .hero-logo-wrap {
+      width: 58px;
+      height: 58px;
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 1.85rem;
+      background: rgba(8, 14, 26, 0.65);
+      border: 1px solid rgba(0, 229, 255, 0.22);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45), inset 0 0 20px rgba(0, 229, 255, 0.06);
+      backdrop-filter: blur(10px);
+    }
+    .hero-logo-wrap svg { width: 34px; height: 34px; }
+
+    .hero-mask { overflow: hidden; }
+    .hero h1 {
+      font-family: var(--font-display);
+      font-size: clamp(2.2rem, 5.6vw, 4.6rem);
+      font-weight: 700;
+      line-height: 1.06;
+      letter-spacing: -0.032em;
+      color: var(--text);
+      text-wrap: balance;
+    }
+
+    .hero-sub {
+      margin-top: 1.45rem;
+      font-size: clamp(0.98rem, 1.4vw, 1.18rem);
+      color: #CBD5E1;
+      max-width: 56ch;
+      line-height: 1.65;
+    }
+
+    .hero-buttons {
+      margin-top: 2.35rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.9rem;
+      width: 100%;
+    }
+
+    /* Banda cinética con deriva horizontal vinculada al scroll */
+    .scroll-ribbon {
+      overflow: hidden;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      background: rgba(8, 14, 26, 0.85);
+      padding: 0.95rem 0;
+    }
+
+    .ribbon-track {
+      display: flex;
+      gap: 2.5rem;
+      width: max-content;
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+      will-change: transform;
+    }
+
+    .ribbon-track b { color: var(--accent); font-weight: 600; }
+
+    /* ============================================================
+       5. SECCIONES GENERALES
+       ============================================================ */
+    section { padding: 7rem 0; position: relative; }
+
+    .section-alt {
+      background: linear-gradient(180deg, var(--bg-elevated) 0%, #060B15 100%);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .section-header { max-width: 700px; margin-bottom: 3.25rem; }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.55rem;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 1rem;
+    }
+    .eyebrow::before { content: ""; width: 20px; height: 1px; background: var(--accent); }
+
+    .section-header h2 {
+      font-family: var(--font-display);
+      font-size: clamp(1.9rem, 3.8vw, 3.25rem);
+      font-weight: 700;
+      line-height: 1.08;
+      letter-spacing: -0.028em;
+    }
+    .section-header p { margin-top: 0.95rem; color: var(--text-secondary); font-size: 1.02rem; }
+
+    .no-gsap .reveal { opacity: 0; transform: translateY(22px); transition: opacity 0.7s var(--ease), transform 0.7s var(--ease); }
+    .no-gsap .reveal.in-view { opacity: 1; transform: translateY(0); }
+
+    /* ============================================================
+       6. PORTAFOLIO
+       ============================================================ */
+    .work-filters { display: flex; flex-wrap: wrap; gap: 0.55rem; margin-bottom: 2.5rem; }
+    .filter-btn {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border-strong);
+      color: var(--text-secondary);
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      letter-spacing: 0.04em;
+      padding: 0.55rem 1.05rem;
+      border-radius: 999px;
+      transition: all 0.25s ease;
+    }
+    .filter-btn:hover { color: var(--text); border-color: var(--accent-border); }
+    .filter-btn.is-active { background: var(--accent); border-color: var(--accent); color: #041018; font-weight: 600; }
+
+    .projects-stack { display: flex; flex-direction: column; gap: 2.75rem; }
+
+    .project-card {
+      position: relative;
+      display: grid;
+      grid-template-columns: 1.18fr 0.82fr;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      transform-style: preserve-3d;
+      transition: border-color 0.35s ease, box-shadow 0.35s ease, transform 0.25s ease-out;
+    }
+    .project-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0;
+      background: radial-gradient(520px circle at var(--mx, 50%) var(--my, 50%), rgba(0, 229, 255, 0.085), transparent 45%);
+      transition: opacity 0.3s ease;
+      z-index: 2;
+    }
+    .project-card:hover { border-color: rgba(0, 229, 255, 0.35); box-shadow: 0 32px 70px rgba(0, 0, 0, 0.5); }
+    .project-card:hover::before { opacity: 1; }
+    .project-card.is-hidden { display: none; }
+    .project-card:nth-child(even) .project-media { order: 2; }
+
+    .project-media {
+      position: relative;
+      background: #050911;
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      padding: 1.35rem;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .project-card:nth-child(even) .project-media { border-right: none; border-left: 1px solid var(--border); }
+
+    .browser-frame {
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid var(--border-strong);
+      background: #04070E;
+      box-shadow: 0 22px 48px rgba(0, 0, 0, 0.55);
+      will-change: clip-path, transform;
+    }
+    .browser-top { display: flex; align-items: center; gap: 0.65rem; padding: 0.55rem 0.85rem; background: rgba(255, 255, 255, 0.03); border-bottom: 1px solid var(--border); }
+    .browser-dots { display: flex; gap: 5px; }
+    .browser-dots span { width: 8px; height: 8px; border-radius: 50%; }
+    .browser-dots span:nth-child(1) { background: #FF5F56; }
+    .browser-dots span:nth-child(2) { background: #FFBD2E; }
+    .browser-dots span:nth-child(3) { background: #27C93F; }
+    .browser-url { flex: 1; font-family: var(--font-mono); font-size: 0.68rem; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .browser-viewport {
+      position: relative;
+      aspect-ratio: 16 / 9;
+      min-height: 220px;
+      background: #060B15;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .browser-viewport img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      object-position: center;
+      position: relative;
+      z-index: 2;
+      background: #060B15;
+      transition: transform 0.6s var(--ease);
+    }
+    .project-card:hover .browser-viewport img { transform: scale(1.03); }
+
+    .media-placeholder {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 1.5rem;
+      background: radial-gradient(circle at 50% 40%, rgba(0, 229, 255, 0.12), transparent 65%), #070D18;
+    }
+    .media-placeholder span { font-family: var(--font-mono); font-size: 0.7rem; color: var(--accent); letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 0.35rem; }
+    .media-placeholder strong { font-family: var(--font-display); font-size: 1.35rem; }
+    .media-placeholder small { margin-top: 0.45rem; font-family: var(--font-mono); font-size: 0.68rem; color: var(--text-muted); }
+
+    .project-info { position: relative; z-index: 3; padding: 2.35rem; display: flex; flex-direction: column; gap: 1.15rem; }
+    .project-meta { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap; }
+    .project-category { font-family: var(--font-mono); font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); }
+    .project-status { font-family: var(--font-mono); font-size: 0.68rem; padding: 0.24rem 0.65rem; border-radius: 999px; border: 1px solid var(--border-strong); color: var(--text-secondary); }
+    .project-status.is-live { border-color: var(--accent-border); background: var(--accent-soft); color: var(--accent); }
+    .project-info h3 { font-family: var(--font-display); font-size: clamp(1.5rem, 2.5vw, 2.1rem); font-weight: 700; letter-spacing: -0.02em; line-height: 1.14; }
+    .project-info p { color: var(--text-secondary); font-size: 0.95rem; }
+    .feature-list { list-style: none; display: grid; grid-template-columns: 1fr 1fr; gap: 0.45rem 0.9rem; }
+    .feature-list li { font-size: 0.84rem; color: #CBD5E1; display: flex; align-items: center; gap: 0.45rem; }
+    .feature-list li::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: var(--accent); flex-shrink: 0; }
+    .tech-row { display: flex; flex-wrap: wrap; gap: 0.45rem; }
+    .tech-row span { font-family: var(--font-mono); font-size: 0.7rem; color: var(--text-secondary); background: rgba(255, 255, 255, 0.04); border: 1px solid var(--border); padding: 0.24rem 0.62rem; border-radius: 6px; }
+    .project-actions { margin-top: auto; padding-top: 0.75rem; display: flex; flex-wrap: wrap; gap: 0.65rem; }
+
+    /* ============================================================
+       7. MODAL DE CASO DE ESTUDIO
+       ============================================================ */
+    .case-modal { position: fixed; inset: 0; z-index: 500; display: none; align-items: flex-start; justify-content: center; background: rgba(2, 5, 10, 0.9); backdrop-filter: blur(14px); overflow-y: auto; padding: 2rem 1rem 4rem; }
+    .case-modal.is-open { display: flex; }
+    .case-dialog { position: relative; width: 100%; max-width: 920px; background: #080E1A; border: 1px solid var(--border-strong); border-radius: var(--radius-lg); overflow: hidden; box-shadow: 0 40px 100px rgba(0, 0, 0, 0.75); animation: modalIn 0.35s var(--ease); }
+    @keyframes modalIn { from { opacity: 0; transform: translateY(20px) scale(0.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
+    .case-close { position: sticky; top: 1rem; float: right; margin: 1rem 1rem 0 0; z-index: 10; width: 40px; height: 40px; border-radius: 50%; background: rgba(4, 7, 14, 0.9); border: 1px solid var(--border-strong); color: var(--text); font-size: 1.25rem; display: flex; align-items: center; justify-content: center; }
+    .case-close:hover { border-color: var(--accent); color: var(--accent); }
+    .case-cover { padding: 2rem 2rem 1.5rem; border-bottom: 1px solid var(--border); }
+    .case-cover h2 { font-family: var(--font-display); font-size: clamp(1.75rem, 3vw, 2.5rem); margin-top: 0.4rem; }
+    .case-preview { margin-top: 1.5rem; border-radius: 14px; overflow: hidden; border: 1px solid var(--border); background: #04070E; aspect-ratio: 16 / 9; min-height: 220px; display: flex; align-items: center; justify-content: center; }
+    .case-preview img { width: 100%; height: 100%; object-fit: contain; background: #04070E; }
+    .case-grid { padding: 2rem; display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.25rem; }
+    .case-block { background: rgba(255, 255, 255, 0.02); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 1.25rem; }
+    .case-block.full { grid-column: 1 / -1; }
+    .case-block h4 { font-family: var(--font-mono); font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); margin-bottom: 0.5rem; }
+    .case-block p { font-size: 0.92rem; color: #CBD5E1; }
+    .case-footer { padding: 1.5rem 2rem 2rem; border-top: 1px solid var(--border); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; }
+
+    /* ============================================================
+       8. SERVICIOS
+       ============================================================ */
+    .services-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.25rem; }
+    .service-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 1.8rem; transition: transform 0.35s var(--ease), border-color 0.3s ease; }
+    .service-card:hover { transform: translateY(-5px); border-color: var(--accent-border); }
+    .service-icon { width: 42px; height: 42px; border-radius: 10px; background: var(--accent-soft); border: 1px solid var(--accent-border); color: var(--accent); display: flex; align-items: center; justify-content: center; margin-bottom: 1.15rem; }
+    .service-card h3 { font-family: var(--font-display); font-size: 1.16rem; margin-bottom: 0.5rem; }
+    .service-card p { font-size: 0.9rem; color: var(--text-secondary); margin-bottom: 0.9rem; }
+    .service-benefit { font-family: var(--font-mono); font-size: 0.72rem; color: var(--accent); padding-top: 0.75rem; border-top: 1px solid var(--border); }
+
+    /* ============================================================
+       9. DIFERENCIADORES — EFECTO SCROLL CINEMATOGRÁFICO NOTORIO
+       ============================================================ */
+    .diff-layout {
+      display: grid;
+      grid-template-columns: 0.85fr 1.15fr;
+      gap: 3.5rem;
+      align-items: start;
+    }
+
+    .diff-sticky {
+      position: sticky;
+      top: 6.25rem;
+      padding: 1.75rem;
+      border-radius: var(--radius-lg);
+      background: linear-gradient(180deg, rgba(0, 229, 255, 0.06), rgba(11, 18, 32, 0.75));
+      border: 1px solid rgba(0, 229, 255, 0.22);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+    }
+
+    .diff-meter {
+      margin-top: 1.75rem;
+      padding-top: 1.25rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .diff-meter-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      color: var(--accent);
+      margin-bottom: 0.6rem;
+    }
+
+    .diff-meter-track {
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.09);
+      overflow: hidden;
+    }
+
+    .diff-meter-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--blue), var(--accent));
+      box-shadow: 0 0 16px rgba(0, 229, 255, 0.6);
+    }
+
+    .diff-list {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.25rem;
+      perspective: 1000px;
+    }
+
+    .diff-item {
+      position: relative;
+      padding: 1.65rem;
+      border-radius: var(--radius-md);
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      transition: border-color 0.3s ease, box-shadow 0.3s ease;
+      will-change: transform, opacity;
+    }
+
+    .diff-item.is-lit {
+      border-color: rgba(0, 229, 255, 0.45);
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.38), inset 0 0 28px rgba(0, 229, 255, 0.05);
+    }
+
+    .diff-item span { font-family: var(--font-mono); font-size: 0.76rem; color: var(--accent); display: block; margin-bottom: 0.5rem; font-weight: 600; }
+    .diff-item h3 { font-family: var(--font-display); font-size: 1.1rem; margin-bottom: 0.4rem; }
+    .diff-item p { font-size: 0.88rem; color: var(--text-secondary); }
+
+    /* ============================================================
+       10. PROCESO
+       ============================================================ */
+    .timeline-track { height: 2px; background: rgba(255, 255, 255, 0.08); border-radius: 999px; margin-bottom: 2rem; overflow: hidden; }
+    .timeline-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--blue), var(--accent)); border-radius: 999px; }
+    .timeline { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.25rem; }
+    .timeline-step { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 1.65rem; transition: border-color 0.35s ease; }
+    .timeline-step.is-active { border-color: var(--accent-border); }
+    .step-num { font-family: var(--font-mono); font-size: 0.76rem; color: var(--accent); font-weight: 600; margin-bottom: 0.85rem; display: inline-block; padding: 0.22rem 0.6rem; border-radius: 6px; background: var(--accent-soft); }
+    .timeline-step h3 { font-family: var(--font-display); font-size: 1.15rem; margin-bottom: 0.5rem; }
+    .timeline-step p { font-size: 0.88rem; color: var(--text-secondary); margin-bottom: 1rem; }
+    .step-meta { border-top: 1px solid var(--border); padding-top: 0.85rem; display: flex; flex-direction: column; gap: 0.35rem; font-family: var(--font-mono); font-size: 0.68rem; color: var(--text-muted); }
+
+    /* ============================================================
+       11. PLANES Y PRECIOS
+       ============================================================ */
+    .pricing-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.75rem; }
+    .price-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 2.35rem; display: flex; flex-direction: column; transition: border-color 0.3s ease, transform 0.3s var(--ease); }
+    .price-card:hover { transform: translateY(-4px); border-color: rgba(255, 255, 255, 0.22); }
+    .price-card.is-featured { border-color: var(--accent-border); background: linear-gradient(180deg, rgba(0, 229, 255, 0.055), var(--bg-card) 45%); }
+    .price-tag { font-family: var(--font-mono); font-size: 0.7rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); margin-bottom: 0.75rem; }
+    .price-card h3 { font-family: var(--font-display); font-size: 1.5rem; }
+    .price-amount { font-family: var(--font-display); font-size: clamp(2rem, 3.2vw, 2.75rem); font-weight: 700; margin: 0.75rem 0 1.25rem; }
+    .price-amount small { font-size: 0.9rem; color: var(--text-muted); font-weight: 500; }
+    .price-list { list-style: none; display: flex; flex-direction: column; gap: 0.65rem; margin-bottom: 1.75rem; flex: 1; }
+    .price-list li { font-size: 0.92rem; color: #CBD5E1; display: flex; align-items: flex-start; gap: 0.6rem; }
+    .price-list li::before { content: "✓"; color: var(--accent); font-weight: 700; }
+
+    .pricing-notes { margin-top: 1.5rem; font-size: 0.84rem; color: var(--text-muted); }
+
+    /* ============================================================
+       12. COTIZADOR
+       ============================================================ */
+    .quote-grid { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 2rem; align-items: start; }
+    .choice-group { margin-bottom: 1.75rem; }
+    .choice-label { display: block; font-family: var(--font-mono); font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-muted); margin-bottom: 0.75rem; }
+    .chip-row { display: flex; flex-wrap: wrap; gap: 0.55rem; }
+    .chip { background: rgba(255, 255, 255, 0.03); border: 1px solid var(--border-strong); color: var(--text-secondary); padding: 0.62rem 1rem; border-radius: 10px; font-size: 0.86rem; font-weight: 500; transition: all 0.22s ease; }
+    .chip:hover { border-color: var(--accent-border); color: var(--text); }
+    .chip.is-active { background: var(--accent-soft); border-color: var(--accent); color: var(--text); }
+    .client-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 0.85rem; }
+    .field { display: flex; flex-direction: column; gap: 0.35rem; }
+    .field label { font-size: 0.78rem; color: var(--text-secondary); }
+    .field input, .field textarea { background: rgba(255, 255, 255, 0.03); border: 1px solid var(--border-strong); border-radius: 10px; padding: 0.75rem 0.9rem; color: var(--text); font-family: var(--font-body); font-size: 0.92rem; outline: none; transition: border-color 0.2s ease; }
+    .field input:focus, .field textarea:focus { border-color: var(--accent); }
+    .ticket { position: sticky; top: 5.5rem; background: var(--bg-card); border: 1px solid var(--border-strong); border-radius: var(--radius-lg); padding: 1.85rem; }
+    .ticket-head { display: flex; justify-content: space-between; align-items: center; padding-bottom: 1rem; border-bottom: 1px solid var(--border); font-family: var(--font-mono); font-size: 0.78rem; }
+    .ticket-head span { color: var(--accent); }
+    .ticket-lines { padding: 1.15rem 0; display: flex; flex-direction: column; gap: 0.7rem; border-bottom: 1px solid var(--border); }
+    .t-row { display: flex; justify-content: space-between; gap: 1rem; font-size: 0.86rem; color: var(--text-secondary); }
+    .t-row strong { color: var(--text); text-align: right; }
+    .ticket-total { display: flex; justify-content: space-between; align-items: baseline; padding: 1.25rem 0; }
+    .ticket-total span { font-size: 0.88rem; color: var(--text-secondary); }
+    .ticket-total strong { font-family: var(--font-display); font-size: 1.9rem; color: var(--accent); transition: transform 0.22s var(--ease); }
+    .ticket.bump .ticket-total strong { transform: scale(1.07); }
+    .ticket-note { margin-top: 0.85rem; font-size: 0.75rem; color: var(--text-muted); line-height: 1.5; }
+
+    /* ============================================================
+       13. CONTACTO & FOOTER
+       ============================================================ */
+    .contact-box { background: linear-gradient(135deg, rgba(0, 229, 255, 0.08), rgba(8, 14, 26, 0.96) 55%); border: 1px solid var(--border-strong); border-radius: var(--radius-lg); padding: clamp(1.75rem, 5vw, 3.75rem); display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 2.5rem; align-items: center; }
+    .contact-box h2 { font-family: var(--font-display); font-size: clamp(1.9rem, 3.8vw, 3.2rem); line-height: 1.08; letter-spacing: -0.025em; }
+    .contact-box p { margin-top: 0.9rem; color: var(--text-secondary); font-size: 1.02rem; max-width: 46ch; }
+    .contact-actions { margin-top: 1.75rem; display: flex; flex-wrap: wrap; gap: 0.85rem; }
+    .quick-form { display: flex; flex-direction: column; gap: 0.85rem; }
+
+    footer { border-top: 1px solid var(--border); padding: 2rem 0; font-size: 0.84rem; color: var(--text-muted); }
+    .footer-inner { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem; }
+
+    .wa-fab { position: fixed; right: 1.1rem; bottom: 1.1rem; z-index: 180; width: 54px; height: 54px; border-radius: 50%; background: #25D366; color: #041018; display: flex; align-items: center; justify-content: center; box-shadow: 0 10px 30px rgba(37, 211, 102, 0.35); transition: transform 0.25s var(--ease); }
+    .wa-fab:hover { transform: scale(1.08); }
+    .wa-fab svg { width: 26px; height: 26px; fill: currentColor; }
+
+    /* ============================================================
+       14. RESPONSIVE & REDUCED MOTION
+       ============================================================ */
+    @media (max-width: 1024px) {
+      .project-card, .diff-layout, .quote-grid, .contact-box { grid-template-columns: 1fr; }
+      .project-card:nth-child(even) .project-media { order: 0; border-left: none; }
+      .project-media { border-right: none; border-bottom: 1px solid var(--border); }
+      .services-grid, .timeline { grid-template-columns: repeat(2, 1fr); }
+      .diff-sticky, .ticket { position: static; }
+    }
+
+    @media (max-width: 720px) {
+      .nav-links, .header-actions .btn { display: none; }
+      .menu-toggle { display: inline-flex; }
+      section { padding: 4.25rem 0; }
+      .services-grid, .diff-list, .timeline, .pricing-grid, .client-fields, .case-grid, .feature-list { grid-template-columns: 1fr; }
+      .project-info { padding: 1.4rem; }
+      .price-card { padding: 1.65rem; }
+      .hero-buttons .btn { width: 100%; }
+      .contact-actions .btn { width: 100%; }
+      .case-cover, .case-grid, .case-footer { padding-left: 1.25rem; padding-right: 1.25rem; }
+      .diff-sticky { padding: 1.35rem; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+      .reveal { opacity: 1 !important; transform: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div id="scroll-progress" aria-hidden="true"></div>
+  <div class="cursor-dot" id="cursor-dot" aria-hidden="true"></div>
+  <div class="cursor-ring" id="cursor-ring" aria-hidden="true"></div>
+
+  <!-- HEADER -->
+  <header class="site-header" id="site-header">
+    <div class="container header-inner">
+      <a href="#inicio" class="brand" aria-label="NEXOWEB STUDIO Inicio">
+        <svg viewBox="42 42 156 156" width="28" height="28" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <g stroke="#00E5FF" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="60" y1="78" x2="90" y2="60"/><line x1="90" y1="60" x2="120" y2="78"/>
+            <line x1="150" y1="60" x2="180" y2="78"/><line x1="60" y1="162" x2="90" y2="180"/>
+            <line x1="120" y1="162" x2="150" y2="180"/><line x1="150" y1="180" x2="180" y2="162"/>
+            <line x1="60" y1="120" x2="60" y2="162"/><line x1="90" y1="60" x2="90" y2="180"/>
+            <line x1="120" y1="78" x2="120" y2="162"/><line x1="150" y1="60" x2="150" y2="180"/>
+            <line x1="180" y1="78" x2="180" y2="120"/><line x1="90" y1="99" x2="120" y2="78"/>
+            <line x1="90" y1="99" x2="120" y2="120"/><line x1="120" y1="120" x2="150" y2="141"/>
+            <line x1="90" y1="141" x2="120" y2="162"/><line x1="120" y1="78" x2="150" y2="99"/>
+          </g>
+          <g stroke="#FFFFFF" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="120" y1="78" x2="150" y2="60"/><line x1="90" y1="180" x2="120" y2="162"/>
+            <line x1="60" y1="78" x2="60" y2="120"/><line x1="180" y1="120" x2="180" y2="162"/>
+            <line x1="60" y1="78" x2="90" y2="99"/><line x1="60" y1="120" x2="90" y2="99"/>
+            <line x1="60" y1="120" x2="90" y2="141"/><line x1="60" y1="162" x2="90" y2="141"/>
+            <line x1="150" y1="99" x2="180" y2="78"/><line x1="150" y1="99" x2="180" y2="120"/>
+            <line x1="150" y1="141" x2="180" y2="120"/><line x1="150" y1="141" x2="180" y2="162"/>
+          </g>
+          <g fill="#00E5FF">
+            <circle cx="90" cy="60" r="8"/><circle cx="150" cy="60" r="8"/>
+            <circle cx="120" cy="78" r="8"/><circle cx="180" cy="78" r="8"/>
+            <circle cx="90" cy="99" r="8"/><circle cx="150" cy="99" r="8"/>
+            <circle cx="120" cy="120" r="8"/>
+            <circle cx="90" cy="141" r="8"/><circle cx="150" cy="141" r="8"/>
+            <circle cx="60" cy="162" r="8"/><circle cx="120" cy="162" r="8"/>
+            <circle cx="90" cy="180" r="8"/><circle cx="150" cy="180" r="8"/>
+          </g>
+          <g fill="#FFFFFF">
+            <circle cx="60" cy="78" r="8"/><circle cx="60" cy="120" r="8"/>
+            <circle cx="180" cy="120" r="8"/><circle cx="180" cy="162" r="8"/>
+          </g>
+        </svg>
+        <span>NEXOWEB STUDIO</span>
+      </a>
+
+      <nav aria-label="Navegación principal">
+        <ul class="nav-links">
+          <li><a href="#proyectos">Proyectos</a></li>
+          <li><a href="#servicios">Servicios</a></li>
+          <li><a href="#proceso">Proceso</a></li>
+          <li><a href="#precios">Planes</a></li>
+          <li><a href="#cotizador">Cotizador</a></li>
+        </ul>
+      </nav>
+
+      <div class="header-actions">
+        <a href="#cotizador" class="btn btn-primary btn-sm">Cotizar proyecto</a>
+        <button class="menu-toggle" id="menu-toggle" aria-label="Abrir menú" aria-expanded="false">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="mobile-menu" id="mobile-menu">
+    <a href="#proyectos">Proyectos</a>
+    <a href="#servicios">Servicios</a>
+    <a href="#proceso">Proceso</a>
+    <a href="#precios">Planes</a>
+    <a href="#cotizador">Cotizador</a>
+    <a href="#contacto">Contacto</a>
+  </div>
+
+  <main>
+    <!-- 1. HERO -->
+    <section class="hero" id="inicio">
+      <div id="hero-line-waves" aria-hidden="true"></div>
+      <div class="hero-atmosphere" aria-hidden="true"></div>
+
+      <div class="hero-content">
+        <div class="hero-logo-wrap hero-anim" aria-hidden="true">
+          <svg viewBox="42 42 156 156" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <g stroke="#00E5FF" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="60" y1="78" x2="90" y2="60"/><line x1="90" y1="60" x2="120" y2="78"/>
+              <line x1="150" y1="60" x2="180" y2="78"/><line x1="60" y1="162" x2="90" y2="180"/>
+              <line x1="120" y1="162" x2="150" y2="180"/><line x1="150" y1="180" x2="180" y2="162"/>
+              <line x1="60" y1="120" x2="60" y2="162"/><line x1="90" y1="60" x2="90" y2="180"/>
+              <line x1="120" y1="78" x2="120" y2="162"/><line x1="150" y1="60" x2="150" y2="180"/>
+              <line x1="180" y1="78" x2="180" y2="120"/><line x1="90" y1="99" x2="120" y2="78"/>
+              <line x1="90" y1="99" x2="120" y2="120"/><line x1="120" y1="120" x2="150" y2="141"/>
+              <line x1="90" y1="141" x2="120" y2="162"/><line x1="120" y1="78" x2="150" y2="99"/>
+            </g>
+            <g stroke="#FFFFFF" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="120" y1="78" x2="150" y2="60"/><line x1="90" y1="180" x2="120" y2="162"/>
+              <line x1="60" y1="78" x2="60" y2="120"/><line x1="180" y1="120" x2="180" y2="162"/>
+              <line x1="60" y1="78" x2="90" y2="99"/><line x1="60" y1="120" x2="90" y2="99"/>
+              <line x1="60" y1="120" x2="90" y2="141"/><line x1="60" y1="162" x2="90" y2="141"/>
+              <line x1="150" y1="99" x2="180" y2="78"/><line x1="150" y1="99" x2="180" y2="120"/>
+              <line x1="150" y1="141" x2="180" y2="120"/><line x1="150" y1="141" x2="180" y2="162"/>
+            </g>
+            <g fill="#00E5FF">
+              <circle cx="90" cy="60" r="8"/><circle cx="150" cy="60" r="8"/>
+              <circle cx="120" cy="78" r="8"/><circle cx="180" cy="78" r="8"/>
+              <circle cx="90" cy="99" r="8"/><circle cx="150" cy="99" r="8"/>
+              <circle cx="120" cy="120" r="8"/>
+              <circle cx="90" cy="141" r="8"/><circle cx="150" cy="141" r="8"/>
+              <circle cx="60" cy="162" r="8"/><circle cx="120" cy="162" r="8"/>
+              <circle cx="90" cy="180" r="8"/><circle cx="150" cy="180" r="8"/>
+            </g>
+            <g fill="#FFFFFF">
+              <circle cx="60" cy="78" r="8"/><circle cx="60" cy="120" r="8"/>
+              <circle cx="180" cy="120" r="8"/><circle cx="180" cy="162" r="8"/>
+            </g>
+          </svg>
+        </div>
+
+        <div class="hero-mask">
+          <h1 class="hero-anim">Diseñamos experiencias digitales que conectan.</h1>
+        </div>
+
+        <p class="hero-sub hero-anim">Transformamos ideas en páginas web modernas, funcionales y diseñadas para hacer crecer negocios.</p>
+
+        <div class="hero-buttons hero-anim">
+          <a href="#proyectos" class="btn btn-primary">Explorar proyectos</a>
+          <a href="#cotizador" class="btn btn-secondary">Crear mi página web</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Banda con deriva horizontal vinculada al scroll -->
+    <div class="scroll-ribbon" aria-hidden="true">
+      <div class="ribbon-track" id="ribbon-track">
+        <span><b>//</b> NEXOWEB STUDIO</span>
+        <span><b>//</b> PASTO · NARIÑO</span>
+        <span><b>//</b> LANDING PAGES</span>
+        <span><b>//</b> CATÁLOGOS DIGITALES</span>
+        <span><b>//</b> TIENDAS ONLINE</span>
+        <span><b>//</b> EXPERIENCIAS 3D</span>
+        <span><b>//</b> NEXOWEB STUDIO</span>
+        <span><b>//</b> PASTO · NARIÑO</span>
+        <span><b>//</b> LANDING PAGES</span>
+        <span><b>//</b> CATÁLOGOS DIGITALES</span>
+        <span><b>//</b> TIENDAS ONLINE</span>
+        <span><b>//</b> EXPERIENCIAS 3D</span>
+      </div>
+    </div>
+
+    <!-- 2. PORTAFOLIO -->
+    <section class="section-alt" id="proyectos">
+      <div class="container">
+        <div class="section-header reveal">
+          <span class="eyebrow">Portafolio seleccionado</span>
+          <h2>Proyectos diseñados para convertir.</h2>
+          <p>Explora las páginas que hemos desarrollado. Abre cada caso de estudio para ver el enfoque, las funcionalidades y la vista previa.</p>
+        </div>
+
+        <div class="work-filters reveal" id="work-filters">
+          <button type="button" class="filter-btn is-active" data-filter="all">Todos</button>
+          <button type="button" class="filter-btn" data-filter="live">En vivo</button>
+          <button type="button" class="filter-btn" data-filter="ecommerce">E-commerce</button>
+          <button type="button" class="filter-btn" data-filter="interactivo">Interactivo</button>
+        </div>
+
+        <div class="projects-stack" id="projects-stack">
+          <article class="project-card tilt-card reveal-project" data-category="live interactivo">
+            <div class="project-media">
+              <div class="browser-frame">
+                <div class="browser-top">
+                  <div class="browser-dots"><span></span><span></span><span></span></div>
+                  <div class="browser-url">detailing-profecional-pasto-5vmj.vercel.app</div>
+                </div>
+                <div class="browser-viewport">
+                  <div class="media-placeholder"><span>Vista previa</span><strong>Detailing Profesional</strong><small>detailing-demo.jpg</small></div>
+                  <img src="detailing-demo.jpg" alt="Vista previa de Detailing Profesional" loading="lazy" onerror="this.style.display='none'">
+                </div>
+              </div>
+            </div>
+            <div class="project-info">
+              <div class="project-meta"><span class="project-category">Automotriz · Web interactiva</span><span class="project-status is-live">En vivo</span></div>
+              <h3>Detailing Profesional</h3>
+              <p>Sitio web para servicio de detallado automotriz en Pasto con presentación de servicios, comparador visual y flujo directo de cotización.</p>
+              <ul class="feature-list">
+                <li>Simulador 3D interactivo</li><li>Galería antes / después</li><li>Cotización por WhatsApp</li><li>Diseño adaptable a móvil</li>
+              </ul>
+              <div class="tech-row"><span>HTML</span><span>CSS</span><span>JavaScript</span><span>Three.js</span><span>Vercel</span></div>
+              <div class="project-actions">
+                <button type="button" class="btn btn-primary btn-sm" data-open-case="detailing">Explorar proyecto</button>
+                <a href="https://detailing-profecional-pasto-5vmj.vercel.app/" target="_blank" rel="noopener" class="btn btn-secondary btn-sm">Visitar sitio →</a>
+              </div>
+            </div>
+          </article>
+
+          <article class="project-card tilt-card reveal-project" data-category="live ecommerce">
+            <div class="project-media">
+              <div class="browser-frame">
+                <div class="browser-top">
+                  <div class="browser-dots"><span></span><span></span><span></span></div>
+                  <div class="browser-url">airpods-nari-o-nine.vercel.app</div>
+                </div>
+                <div class="browser-viewport">
+                  <div class="media-placeholder"><span>Vista previa</span><strong>AirPods Nariño</strong><small>airpods-nariño.jpg</small></div>
+                  <img src="airpods-nariño.jpg" alt="Vista previa de AirPods Nariño" loading="lazy" onerror="this.style.display='none'">
+                </div>
+              </div>
+            </div>
+            <div class="project-info">
+              <div class="project-meta"><span class="project-category">E-commerce · Catálogo digital</span><span class="project-status is-live">En vivo</span></div>
+              <h3>AirPods Nariño</h3>
+              <p>Tienda catálogo para venta al detal y por mayor de tecnología y accesorios en Pasto, con pedidos organizados directamente hacia WhatsApp.</p>
+              <ul class="feature-list">
+                <li>Catálogo por categorías</li><li>Sección de combos</li><li>Enfoque mayoristas</li><li>Pedidos por WhatsApp</li>
+              </ul>
+              <div class="tech-row"><span>Next.js</span><span>TypeScript</span><span>Vercel</span></div>
+              <div class="project-actions">
+                <button type="button" class="btn btn-primary btn-sm" data-open-case="airpods">Explorar proyecto</button>
+                <a href="https://airpods-nari-o-nine.vercel.app/" target="_blank" rel="noopener" class="btn btn-secondary btn-sm">Visitar sitio →</a>
+              </div>
+            </div>
+          </article>
+
+          <article class="project-card tilt-card reveal-project" data-category="live interactivo">
+            <div class="project-media">
+              <div class="browser-frame">
+                <div class="browser-top">
+                  <div class="browser-dots"><span></span><span></span><span></span></div>
+                  <div class="browser-url">star-books-demo.vercel.app</div>
+                </div>
+                <div class="browser-viewport">
+                  <div class="media-placeholder"><span>Vista previa</span><strong>STAR BOOKS</strong><small>star-books.jpg</small></div>
+                  <img src="star-books.jpg" alt="Vista previa de STAR BOOKS" loading="eager" decoding="async" onerror="this.style.display='none'">
+                </div>
+              </div>
+            </div>
+            <div class="project-info">
+              <div class="project-meta"><span class="project-category">Café & Cultura · En vivo</span><span class="project-status is-live">En vivo</span></div>
+              <h3>STAR BOOKS</h3>
+              <p>Concepto de menú editorial interactivo en formato de biblioteca para cafetería y librería en Pasto, con flujo de pedidos por WhatsApp.</p>
+              <ul class="feature-list">
+                <li>Menú tipo biblioteca</li><li>Panel de pedidos</li><li>Sedes en Pasto</li><li>Envío a WhatsApp</li>
+              </ul>
+              <div class="tech-row"><span>HTML</span><span>CSS</span><span>JavaScript</span><span>WebGL2</span><span>Vercel</span></div>
+              <div class="project-actions">
+                <button type="button" class="btn btn-primary btn-sm" data-open-case="starbooks">Explorar proyecto</button>
+                <a href="https://star-books-demo.vercel.app/" target="_blank" rel="noopener" class="btn btn-secondary btn-sm">Visitar sitio →</a>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. SERVICIOS -->
+    <section id="servicios">
+      <div class="container">
+        <div class="section-header reveal">
+          <span class="eyebrow">Servicios</span>
+          <h2>Soluciones digitales a la medida de tu negocio.</h2>
+          <p>Cada tipo de proyecto se estructura alrededor de un objetivo comercial claro: mostrar valor y facilitar el contacto.</p>
+        </div>
+
+        <div class="services-grid">
+          <div class="service-card reveal-service"><div class="service-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/></svg></div><h3>Landing pages</h3><p>Una sola página enfocada en presentar tu oferta principal, resolver dudas y llevar al visitante directo a escribirte.</p><div class="service-benefit">Beneficio: convierte visitas en conversaciones reales.</div></div>
+          <div class="service-card reveal-service"><div class="service-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18"/><path d="M5 21V7l7-4 7 4v14"/></svg></div><h3>Páginas web empresariales</h3><p>Sitios multipágina con estructura sólida para presentar servicios, trayectoria, ubicación y canales de atención.</p><div class="service-benefit">Beneficio: refuerza la credibilidad de tu marca.</div></div>
+          <div class="service-card reveal-service"><div class="service-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg></div><h3>Catálogos digitales</h3><p>Exhibe tus productos por categorías, precios y combos con navegación rápida desde cualquier celular.</p><div class="service-benefit">Beneficio: tus clientes eligen antes de escribir.</div></div>
+          <div class="service-card reveal-service"><div class="service-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.7 13.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6L23 6H6"/></svg></div><h3>Tiendas online</h3><p>Estructura de e-commerce pensada para organizar pedidos, bolsas o solicitudes de compra directo hacia tu canal de venta.</p><div class="service-benefit">Beneficio: centraliza y agiliza tus ventas.</div></div>
+          <div class="service-card reveal-service"><div class="service-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg></div><h3>Experiencias web interactivas</h3><p>Integraciones visuales con movimiento fluido, comparadores o elementos 3D cuando aportan valor real al producto.</p><div class="service-benefit">Beneficio: te diferencia de la competencia.</div></div>
+          <div class="service-card reveal-service"><div class="service-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></div><h3>Diseño web personalizado</h3><p>Interfaz creada desde cero según la identidad visual, tipografía y tono de comunicación de tu empresa.</p><div class="service-benefit">Beneficio: una web única, sin apariencia de plantilla.</div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. DIFERENCIADORES -->
+    <section class="section-alt" id="diferenciadores">
+      <div class="container diff-layout">
+        <div class="diff-sticky" id="diff-sticky">
+          <span class="eyebrow">Por qué NEXOWEB</span>
+          <h2 style="font-family:var(--font-display);font-size:clamp(1.9rem,3.4vw,2.8rem);line-height:1.1;letter-spacing:-0.025em;">Diseño con criterio técnico y enfoque comercial.</h2>
+          <p style="margin-top:1rem;color:var(--text-secondary);">No se trata solo de que la página se vea bien, sino de que sea fácil de usar en celular y empuje a tu cliente a dar el siguiente paso.</p>
+          <div class="diff-meter">
+            <div class="diff-meter-top">
+              <span>PILARES DE ESTUDIO</span>
+              <strong id="diff-counter">01 / 06</strong>
+            </div>
+            <div class="diff-meter-track"><div class="diff-meter-fill" id="diff-meter-fill"></div></div>
+          </div>
+        </div>
+
+        <div class="diff-list" id="diff-list">
+          <div class="diff-item diff-card-scrub" data-idx="01"><span>01</span><h3>Diseño personalizado</h3><p>Cada interfaz se construye alineada a la identidad real de tu marca.</p></div>
+          <div class="diff-item diff-card-scrub" data-idx="02"><span>02</span><h3>Adaptación a móviles</h3><p>Pensada para verse clara, rápida y cómoda desde el teléfono.</p></div>
+          <div class="diff-item diff-card-scrub" data-idx="03"><span>03</span><h3>Experiencia de usuario</h3><p>Jerarquía visual ordenada para que el visitante entienda todo al instante.</p></div>
+          <div class="diff-item diff-card-scrub" data-idx="04"><span>04</span><h3>Integración con WhatsApp</h3><p>Flujos directos para recibir cotizaciones, reservas o pedidos en tu chat.</p></div>
+          <div class="diff-item diff-card-scrub" data-idx="05"><span>05</span><h3>Enfoque comercial</h3><p>Estructura pensada en tus objetivos de venta y presentación de servicios.</p></div>
+          <div class="diff-item diff-card-scrub" data-idx="06"><span>06</span><h3>Atención personalizada</h3><p>Trato directo de inicio a fin para ajustar cada detalle contigo.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. PROCESO -->
+    <section id="proceso">
+      <div class="container">
+        <div class="section-header reveal">
+          <span class="eyebrow">Proceso</span>
+          <h2>De idea a web en 4 pasos.</h2>
+          <p>Un flujo transparente para avanzar con claridad desde el primer mensaje hasta la publicación.</p>
+        </div>
+
+        <div class="timeline-wrap">
+          <div class="timeline-track" aria-hidden="true"><div class="timeline-fill" id="timeline-fill"></div></div>
+          <div class="timeline" id="timeline-steps">
+            <div class="timeline-step reveal-step"><span class="step-num">Paso 01</span><h3>Me cuentas tu negocio</h3><p>Definimos qué vendes, a quién te diriges y cómo quieres recibir tus reservas o pedidos.</p><div class="step-meta"><span>Entregables: Por definir</span><span>Tiempo estimado: Por definir</span><span>Cliente: Info base de marca</span></div></div>
+            <div class="timeline-step reveal-step"><span class="step-num">Paso 02</span><h3>Te enseño una demo</h3><p>Ves una propuesta funcional en tu celular o computador antes de cerrar la versión final.</p><div class="step-meta"><span>Entregables: Demo navegable</span><span>Tiempo estimado: Por definir</span><span>Revisiones: Primera revisión</span></div></div>
+            <div class="timeline-step reveal-step"><span class="step-num">Paso 03</span><h3>La pulimos juntos</h3><p>Ajustamos colores, fotografías, textos y botones hasta que quede alineada a tu estilo.</p><div class="step-meta"><span>Entregables: Ajustes acordados</span><span>Tiempo estimado: Por definir</span><span>Cliente: Aprobación final</span></div></div>
+            <div class="timeline-step reveal-step"><span class="step-num">Paso 04</span><h3>Publicada y conectada</h3><p>Lista en línea con tu dominio propio, enlazada a Google Maps y conectada a WhatsApp.</p><div class="step-meta"><span>Entregables: Sitio publicado</span><span>Tiempo estimado: Por definir</span><span>Revisiones: Verificación final</span></div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. PLANES Y PRECIOS (SIN HOSTING) -->
+    <section class="section-alt" id="precios">
+      <div class="container">
+        <div class="section-header reveal">
+          <span class="eyebrow">Planes y precios</span>
+          <h2>Inversión clara desde el primer día.</h2>
+          <p>Elige entre una landing page lista para vender o un desarrollo web completo a la medida.</p>
+        </div>
+
+        <div class="pricing-grid">
+          <div class="price-card is-featured reveal-price">
+            <span class="price-tag">Más elegido · Incluye dominio</span>
+            <h3>Landing page básica</h3>
+            <div class="price-amount">$800.000 <small>COP</small></div>
+            <ul class="price-list">
+              <li>Una página completa y rápida para celular</li>
+              <li>Dominio propio incluido (1er año)</li>
+              <li>Botón directo a WhatsApp y Google Maps</li>
+              <li>Textos pensados para presentar tu oferta</li>
+            </ul>
+            <a href="#cotizador" class="btn btn-primary btn-full" data-select-plan="landing">La quiero por $800.000</a>
+          </div>
+
+          <div class="price-card reveal-price">
+            <span class="price-tag">Proyecto a medida</span>
+            <h3>Página web completa</h3>
+            <div class="price-amount">A medida</div>
+            <ul class="price-list">
+              <li>Todo lo incluido en la Landing page</li>
+              <li>Múltiples páginas y secciones propias</li>
+              <li>Catálogo interactivo, menú o reservas</li>
+              <li>Elementos interactivos o 3D según necesidad</li>
+            </ul>
+            <a href="#cotizador" class="btn btn-secondary btn-full" data-select-plan="completa">Cotizar web completa</a>
+          </div>
+        </div>
+
+        <p class="pricing-notes reveal">
+          * El dominio incluido en la Landing page aplica para el primer año; cualquier ajuste o función adicional se confirma al cotizar.
+        </p>
+      </div>
+    </section>
+
+    <!-- 7. COTIZADOR (SIN HOSTING) -->
+    <section id="cotizador">
+      <div class="container">
+        <div class="section-header reveal">
+          <span class="eyebrow">Cotizador</span>
+          <h2>Arma tu presupuesto estimado.</h2>
+          <p>Selecciona el tipo de página y las funciones que necesitas para enviarme el resumen directo por WhatsApp.</p>
+        </div>
+
+        <div class="quote-grid">
+          <div class="reveal">
+            <div class="choice-group">
+              <span class="choice-label">1. Tipo de servicio</span>
+              <div class="chip-row" id="plan-chips">
+                <button type="button" class="chip is-active" data-plan="landing">Landing page básica ($800.000 COP)</button>
+                <button type="button" class="chip" data-plan="completa">Página web completa (a medida)</button>
+              </div>
+            </div>
+
+            <div class="choice-group">
+              <span class="choice-label">2. Funcionalidades adicionales</span>
+              <div class="chip-row" id="extra-chips">
+                <button type="button" class="chip is-active" data-extra="WhatsApp directo">WhatsApp directo</button>
+                <button type="button" class="chip is-active" data-extra="Google Maps">Google Maps</button>
+                <button type="button" class="chip" data-extra="Reservas">Reservas</button>
+                <button type="button" class="chip" data-extra="Catálogo digital">Catálogo digital</button>
+                <button type="button" class="chip" data-extra="Simulador 3D">Simulador 3D</button>
+              </div>
+            </div>
+
+            <div class="choice-group">
+              <span class="choice-label">3. Tus datos (opcional para el mensaje)</span>
+              <div class="client-fields">
+                <div class="field"><label for="client-name">Tu nombre</label><input type="text" id="client-name" placeholder="Ej. Carlos Pérez"></div>
+                <div class="field"><label for="client-biz">Nombre de tu negocio</label><input type="text" id="client-biz" placeholder="Ej. Mi Empresa"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="ticket reveal" id="ticket-panel">
+            <div class="ticket-head"><strong>NEXOWEB STUDIO</strong><span>RESUMEN</span></div>
+            <div class="ticket-lines" id="ticket-lines"></div>
+            <div class="ticket-total">
+              <span id="ticket-total-label">Total orientativo</span>
+              <strong id="ticket-total-value">$800.000</strong>
+            </div>
+            <a id="ticket-wa-btn" href="#" target="_blank" rel="noopener" class="btn btn-primary btn-full">Solicitar cotización por WhatsApp →</a>
+            <p class="ticket-note">Precio orientativo sujeto a confirmación según el alcance final, contenido y requerimientos del proyecto.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8. CONTACTO -->
+    <section class="section-alt" id="contacto">
+      <div class="container">
+        <div class="contact-box reveal">
+          <div>
+            <span class="eyebrow">Hablemos</span>
+            <h2>¿Creamos algo extraordinario?</h2>
+            <p>Cuéntanos tu idea y transformémosla en una experiencia digital.</p>
+            <div class="contact-actions">
+              <a href="https://wa.me/573181840157" target="_blank" rel="noopener" class="btn btn-primary">Escribir por WhatsApp</a>
+              <a href="#cotizador" class="btn btn-secondary">Ir al cotizador</a>
+            </div>
+          </div>
+
+          <form class="quick-form" id="contact-form">
+            <div class="field"><label for="cf-name">Nombre</label><input type="text" id="cf-name" required placeholder="¿Cómo te llamas?"></div>
+            <div class="field"><label for="cf-msg">Cuéntanos sobre tu proyecto</label><textarea id="cf-msg" rows="3" required placeholder="¿Qué tipo de página web necesitas?"></textarea></div>
+            <button type="submit" class="btn btn-secondary btn-full">Enviar mensaje por WhatsApp →</button>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <span>© 2026 NEXOWEB STUDIO — Pasto, Nariño</span>
+      <span>WhatsApp: <a href="https://wa.me/573181840157" target="_blank" rel="noopener" style="color:var(--accent);">318 184 0157</a></span>
+    </div>
+  </footer>
+
+  <a href="https://wa.me/573181840157" class="wa-fab" id="wa-fab" target="_blank" rel="noopener" aria-label="Contactar por WhatsApp">
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M20.52 3.48A11.86 11.86 0 0 0 12.06 0C5.49 0 .14 5.35.14 11.92c0 2.1.55 4.15 1.6 5.96L0 24l6.29-1.65a11.86 11.86 0 0 0 5.77 1.47h.01c6.57 0 11.92-5.35 11.92-11.92 0-3.18-1.24-6.17-3.47-8.42zM12.07 21.8h-.01a9.87 9.87 0 0 1-5.03-1.38l-.36-.21-3.73.98 1-3.64-.24-.37a9.85 9.85 0 0 1-1.51-5.26c0-5.45 4.44-9.89 9.9-9.89 2.64 0 5.13 1.03 7 2.9a9.83 9.83 0 0 1 2.89 7c0 5.45-4.44 9.87-9.91 9.87zm5.42-7.41c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.16-.17.2-.35.22-.64.07-.3-.15-1.26-.46-2.39-1.47-.88-.79-1.48-1.76-1.65-2.06-.17-.3-.02-.46.13-.6.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.07-.15-.67-1.61-.92-2.2-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48s1.07 2.88 1.21 3.08c.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.69.62.71.23 1.36.2 1.87.12.57-.09 1.76-.72 2.01-1.41.25-.69.25-1.29.17-1.41-.07-.12-.27-.2-.57-.35z"/>
+    </svg>
+  </a>
+
+  <!-- MODAL DE CASO DE ESTUDIO -->
+  <div class="case-modal" id="case-modal" role="dialog" aria-modal="true" aria-labelledby="case-title">
+    <div class="case-dialog">
+      <button type="button" class="case-close" id="case-close" aria-label="Cerrar caso de estudio">×</button>
+      <div class="case-cover">
+        <span class="eyebrow" id="case-cat">Categoría</span>
+        <h2 id="case-title">Proyecto</h2>
+        <div class="case-preview"><img id="case-img" src="" alt=""></div>
+      </div>
+      <div class="case-grid" id="case-grid"></div>
+      <div class="case-footer">
+        <a id="case-live-link" href="#" target="_blank" rel="noopener" class="btn btn-primary btn-sm">Visitar proyecto publicado →</a>
+        <a href="#cotizador" class="btn btn-secondary btn-sm" id="case-quote-btn">Cotizar algo similar</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Fondo animado original -->
+  <script src="line-waves.js"></script>
+
+  <script>
+    (function () {
+      const WHATSAPP_NUMBER = "573181840157";
+      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const isFinePointer = window.matchMedia('(pointer: fine)').matches;
+      const isMobileView = window.matchMedia('(max-width: 768px)').matches;
+
+      /* 1. Fondo animado original */
+      if (typeof initLineWaves === 'function') {
+        initLineWaves('#hero-line-waves', { color1: '#00E5FF', color2: '#152A4A', color3: '#2563EB', waitForReveal: false });
+      }
+
+      /* 2. Cursor personalizado */
+      if (isFinePointer && !reducedMotion) {
+        const dot = document.getElementById('cursor-dot');
+        const ring = document.getElementById('cursor-ring');
+        document.body.classList.add('has-custom-cursor');
+        let mx = window.innerWidth / 2, my = window.innerHeight / 2, rx = mx, ry = my, visible = false;
+        window.addEventListener('pointermove', (e) => {
+          mx = e.clientX; my = e.clientY;
+          if (!visible) { visible = true; dot.style.opacity = '1'; ring.style.opacity = '1'; }
+          dot.style.left = mx + 'px'; dot.style.top = my + 'px';
+        }, { passive: true });
+        window.addEventListener('pointerleave', () => { dot.style.opacity = '0'; ring.style.opacity = '0'; visible = false; });
+        (function renderRing() {
+          rx += (mx - rx) * 0.14; ry += (my - ry) * 0.14;
+          ring.style.left = rx + 'px'; ring.style.top = ry + 'px';
+          requestAnimationFrame(renderRing);
+        })();
+        document.querySelectorAll('a, button, .project-card, .chip, input, textarea').forEach(el => {
+          el.addEventListener('pointerenter', () => document.body.classList.add('cursor-hover'));
+          el.addEventListener('pointerleave', () => document.body.classList.remove('cursor-hover'));
+        });
+      }
+
+      /* 3. Header & progreso */
+      const header = document.getElementById('site-header');
+      const progress = document.getElementById('scroll-progress');
+      window.addEventListener('scroll', () => {
+        const y = window.scrollY;
+        header.classList.toggle('is-scrolled', y > 40);
+        const max = document.documentElement.scrollHeight - window.innerHeight;
+        progress.style.width = (max > 0 ? (y / max) * 100 : 0) + '%';
+      }, { passive: true });
+
+      /* 4. Menú móvil */
+      const menuToggle = document.getElementById('menu-toggle');
+      const mobileMenu = document.getElementById('mobile-menu');
+      menuToggle?.addEventListener('click', () => {
+        const open = mobileMenu.classList.toggle('is-open');
+        menuToggle.setAttribute('aria-expanded', String(open));
+      });
+      mobileMenu?.querySelectorAll('a').forEach(link => link.addEventListener('click', () => {
+        mobileMenu.classList.remove('is-open');
+        menuToggle.setAttribute('aria-expanded', 'false');
+      }));
+
+      /* 5. Perspectiva 3D en tarjetas */
+      if (isFinePointer && !reducedMotion) {
+        document.querySelectorAll('.tilt-card').forEach(card => {
+          card.addEventListener('pointermove', (e) => {
+            const r = card.getBoundingClientRect();
+            const px = (e.clientX - r.left) / r.width;
+            const py = (e.clientY - r.top) / r.height;
+            card.style.setProperty('--mx', (px * 100) + '%');
+            card.style.setProperty('--my', (py * 100) + '%');
+            card.style.transform = `perspective(1200px) rotateY(${(px - 0.5) * 3}deg) rotateX(${-(py - 0.5) * 2.5}deg) translateY(-3px)`;
+          });
+          card.addEventListener('pointerleave', () => { card.style.transform = ''; });
+        });
+      }
+
+      /* 6. Filtros */
+      const filterBtns = document.querySelectorAll('#work-filters .filter-btn');
+      const projectCards = document.querySelectorAll('#projects-stack .project-card');
+      filterBtns.forEach(btn => btn.addEventListener('click', () => {
+        const filter = btn.dataset.filter;
+        filterBtns.forEach(b => b.classList.toggle('is-active', b === btn));
+        projectCards.forEach(card => {
+          const cats = (card.dataset.category || '').split(' ');
+          card.classList.toggle('is-hidden', filter !== 'all' && !cats.includes(filter));
+        });
+        if (window.ScrollTrigger) ScrollTrigger.refresh();
+      }));
+
+      /* 7. Casos de estudio */
+      const CASES = {
+        detailing: {
+          title: 'Detailing Profesional', cat: 'Automotriz · Web interactiva', img: 'detailing-demo.jpg',
+          url: 'https://detailing-profecional-pasto-5vmj.vercel.app/',
+          business: 'Servicio de detallado automotriz en Pasto enfocado en estética y protección vehicular.',
+          goal: 'Presentar los servicios de forma visual y facilitar las solicitudes de cotización desde celular.',
+          problem: 'Pendiente de documentar con métricas o entrevista del cliente.',
+          solution: 'Interfaz oscura con comparador visual antes/después, simulador 3D interactivo y contacto directo a WhatsApp.',
+          features: 'Simulador 3D interactivo, galería antes/después, cotizador directo a WhatsApp y diseño responsive.',
+          gallery: 'Pendiente de agregar capturas adicionales (vista móvil y secciones internas).'
+        },
+        airpods: {
+          title: 'AirPods Nariño', cat: 'E-commerce · Catálogo digital', img: 'airpods-nariño.jpg',
+          url: 'https://airpods-nari-o-nine.vercel.app/',
+          business: 'Tienda de tecnología y accesorios en Pasto con atención al detal y por mayor.',
+          goal: 'Centralizar el catálogo de productos y combos para agilizar los pedidos por WhatsApp.',
+          problem: 'Pendiente de documentar detalles comerciales con el cliente.',
+          solution: 'Catálogo web organizado por categorías, sección de combos y propuesta clara para compradores mayoristas.',
+          features: 'Catálogo de productos, combos, sección de mayoristas y flujo de pedido hacia WhatsApp.',
+          gallery: 'Pendiente de agregar capturas adicionales del catálogo y versión móvil.'
+        },
+        starbooks: {
+          title: 'STAR BOOKS', cat: 'Café & Cultura · En vivo', img: 'star-books.jpg',
+          url: 'https://star-books-demo.vercel.app/',
+          business: 'Cafetería y librería en Pasto con identidad editorial.',
+          goal: 'Mostrar la carta en una experiencia interactiva inspirada en libros y facilitar pedidos a domicilio.',
+          problem: 'Pendiente de documentar con el negocio.',
+          solution: 'Menú digital en formato de biblioteca con navegación por capítulos y panel lateral de pedidos hacia WhatsApp.',
+          features: 'Menú tipo biblioteca, panel lateral de pedidos, información de sedes en Pasto y mensaje automático a WhatsApp.',
+          gallery: 'Vista principal disponible en star-books.jpg; pendiente de agregar capturas adicionales.'
+        }
+      };
+
+      const modal = document.getElementById('case-modal');
+      const caseTitle = document.getElementById('case-title');
+      const caseCat = document.getElementById('case-cat');
+      const caseImg = document.getElementById('case-img');
+      const caseGrid = document.getElementById('case-grid');
+      const caseLive = document.getElementById('case-live-link');
+
+      function openCase(key) {
+        const data = CASES[key];
+        if (!data) return;
+        caseTitle.textContent = data.title; caseCat.textContent = data.cat;
+        caseImg.src = data.img; caseImg.alt = `Portada de ${data.title}`;
+        caseImg.style.display = 'block';
+        caseImg.onerror = () => { caseImg.style.display = 'none'; };
+        caseGrid.innerHTML = `
+          <div class="case-block"><h4>Presentación del negocio</h4><p>${data.business}</p></div>
+          <div class="case-block"><h4>Objetivo del sitio web</h4><p>${data.goal}</p></div>
+          <div class="case-block"><h4>Problema que resuelve</h4><p>${data.problem}</p></div>
+          <div class="case-block"><h4>Solución de diseño</h4><p>${data.solution}</p></div>
+          <div class="case-block full"><h4>Funcionalidades desarrolladas</h4><p>${data.features}</p></div>
+          <div class="case-block full"><h4>Galería de capturas</h4><p>${data.gallery}</p></div>
+        `;
+        if (data.url) { caseLive.href = data.url; caseLive.style.display = 'inline-flex'; }
+        else { caseLive.style.display = 'none'; }
+        modal.classList.add('is-open'); document.body.classList.add('modal-open');
+      }
+
+      function closeCase() { modal.classList.remove('is-open'); document.body.classList.remove('modal-open'); }
+      document.querySelectorAll('[data-open-case]').forEach(btn => btn.addEventListener('click', () => openCase(btn.dataset.openCase)));
+      document.getElementById('case-close')?.addEventListener('click', closeCase);
+      document.getElementById('case-quote-btn')?.addEventListener('click', closeCase);
+      modal?.addEventListener('click', (e) => { if (e.target === modal) closeCase(); });
+      window.addEventListener('keydown', (e) => { if (e.key === 'Escape' && modal.classList.contains('is-open')) closeCase(); });
+
+      /* 8. Cotizador + WhatsApp (sin hosting) */
+      const state = { plan: 'landing', extras: new Set(['WhatsApp directo', 'Google Maps']) };
+      const ticketPanel = document.getElementById('ticket-panel');
+      const ticketLines = document.getElementById('ticket-lines');
+      const ticketLabel = document.getElementById('ticket-total-label');
+      const ticketVal = document.getElementById('ticket-total-value');
+      const ticketWa = document.getElementById('ticket-wa-btn');
+      const waFab = document.getElementById('wa-fab');
+      const clientName = document.getElementById('client-name');
+      const clientBiz = document.getElementById('client-biz');
+
+      function renderTicket() {
+        const extrasList = Array.from(state.extras);
+        const planText = state.plan === 'landing' ? 'Landing page básica ($800.000 COP con dominio)' : 'Página web completa (a medida)';
+
+        ticketLines.innerHTML =
+          `<div class="t-row"><span>Servicio</span><strong>${state.plan === 'landing' ? 'Landing page ($800.000 COP)' : 'Web completa (A medida)'}</strong></div>` +
+          `<div class="t-row"><span>Funciones</span><strong>${extrasList.length ? extrasList.join(', ') : 'Básicas'}</strong></div>`;
+
+        let totalText = 'A medida';
+        if (state.plan === 'landing') {
+          ticketLabel.textContent = 'Total orientativo';
+          totalText = '$800.000 COP';
+          ticketVal.textContent = '$800.000';
+        } else {
+          ticketLabel.textContent = 'Presupuesto';
+          ticketVal.textContent = 'A medida';
+        }
+
+        const contactLines = [];
+        if (clientName.value.trim()) contactLines.push(`- Nombre: ${clientName.value.trim()}`);
+        if (clientBiz.value.trim()) contactLines.push(`- Negocio: ${clientBiz.value.trim()}`);
+
+        const msg =
+          `Hola NEXOWEB STUDIO, quiero solicitar una cotización:\n` +
+          `- Servicio: ${planText}\n` +
+          `- Funciones: ${extrasList.join(', ') || 'Básicas'}\n` +
+          `- Precio estimado: ${totalText} (orientativo)` +
+          (contactLines.length ? `\n${contactLines.join('\n')}` : '');
+
+        const url = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`;
+        ticketWa.href = url; waFab.href = url;
+
+        ticketPanel.classList.remove('bump'); void ticketPanel.offsetWidth; ticketPanel.classList.add('bump');
+        setTimeout(() => ticketPanel.classList.remove('bump'), 220);
+      }
+
+      document.querySelectorAll('#plan-chips .chip').forEach(btn => btn.addEventListener('click', () => { state.plan = btn.dataset.plan; document.querySelectorAll('#plan-chips .chip').forEach(b => b.classList.toggle('is-active', b === btn)); renderTicket(); }));
+      document.querySelectorAll('#extra-chips .chip').forEach(btn => btn.addEventListener('click', () => { const name = btn.dataset.extra; if (state.extras.has(name)) { state.extras.delete(name); btn.classList.remove('is-active'); } else { state.extras.add(name); btn.classList.add('is-active'); } renderTicket(); }));
+      document.querySelectorAll('[data-select-plan]').forEach(el => el.addEventListener('click', () => { state.plan = el.dataset.selectPlan; document.querySelectorAll('#plan-chips .chip').forEach(b => b.classList.toggle('is-active', b.dataset.plan === state.plan)); renderTicket(); }));
+      clientName?.addEventListener('input', renderTicket); clientBiz?.addEventListener('input', renderTicket);
+
+      document.getElementById('contact-form')?.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const name = document.getElementById('cf-name').value.trim();
+        const msg = document.getElementById('cf-msg').value.trim();
+        window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(`Hola NEXOWEB STUDIO, soy ${name}.\n${msg}`)}`, '_blank', 'noopener');
+      });
+
+      renderTicket();
+
+      /* 9. EFECTOS SCROLL CINEMATOGRÁFICOS (GSAP + ScrollTrigger) */
+      window.addEventListener('load', () => {
+        if (reducedMotion || typeof gsap === 'undefined' || typeof ScrollTrigger === 'undefined') {
+          document.body.classList.add('no-gsap');
+          const obs = new IntersectionObserver((entries) => {
+            entries.forEach(en => { if (en.isIntersecting) { en.target.classList.add('in-view'); obs.unobserve(en.target); } });
+          }, { threshold: 0.1 });
+          document.querySelectorAll('.reveal').forEach(el => obs.observe(el));
+          return;
+        }
+
+        gsap.registerPlugin(ScrollTrigger);
+
+        // Hero entrada
+        gsap.from('.hero-anim', { y: 24, opacity: 0, duration: 0.8, stagger: 0.08, ease: 'power3.out', clearProps: 'transform' });
+
+        // Parallax fondo line-waves
+        if (!isMobileView) {
+          gsap.to('#hero-line-waves', {
+            yPercent: 20, scale: 1.06, ease: 'none',
+            scrollTrigger: { trigger: '#inicio', start: 'top top', end: 'bottom top', scrub: true }
+          });
+        }
+
+        // Banda con deriva horizontal ligada al scroll
+        gsap.to('#ribbon-track', {
+          xPercent: isMobileView ? -10 : -18, ease: 'none',
+          scrollTrigger: { trigger: '.scroll-ribbon', start: 'top bottom', end: 'bottom top', scrub: 0.5 }
+        });
+
+        // Revelado general
+        gsap.utils.toArray('.reveal').forEach(el => {
+          gsap.from(el, {
+            y: 26, opacity: 0, duration: 0.72, ease: 'power3.out',
+            scrollTrigger: { trigger: el, start: 'top 88%', once: true }
+          });
+        });
+
+        // Proyectos: máscara + parallax interno en escritorio
+        gsap.utils.toArray('.reveal-project').forEach(card => {
+          const frame = card.querySelector('.browser-frame');
+          const img = card.querySelector('.browser-viewport img');
+          const tl = gsap.timeline({ scrollTrigger: { trigger: card, start: 'top 84%', once: true } });
+          tl.from(card, { y: 36, opacity: 0, duration: 0.78, ease: 'power3.out' });
+          if (frame && !isMobileView) {
+            tl.from(frame, { clipPath: 'inset(12% 0% 12% 0% round 14px)', scale: 1.04, duration: 0.85, ease: 'power3.out' }, '-=0.6');
+          }
+          if (img && !isMobileView) {
+            gsap.fromTo(img, { yPercent: -3 }, {
+              yPercent: 3, ease: 'none',
+              scrollTrigger: { trigger: card, start: 'top bottom', end: 'bottom top', scrub: true }
+            });
+          }
+        });
+
+        // Servicios
+        gsap.from('.reveal-service', {
+          y: 28, opacity: 0, duration: 0.62, stagger: 0.07, ease: 'power2.out',
+          scrollTrigger: { trigger: '.services-grid', start: 'top 84%', once: true }
+        });
+
+        // DIFERENCIADORES
+        const diffFill = document.getElementById('diff-meter-fill');
+        const diffCounter = document.getElementById('diff-counter');
+        const diffCards = gsap.utils.toArray('.diff-card-scrub');
+
+        if (diffFill && diffCards.length) {
+          ScrollTrigger.create({
+            trigger: '#diferenciadores',
+            start: 'top 74%',
+            end: 'bottom 58%',
+            scrub: 0.35,
+            onUpdate: (self) => {
+              const p = self.progress;
+              diffFill.style.width = (p * 100).toFixed(1) + '%';
+              const activeIdx = Math.min(diffCards.length - 1, Math.floor(p * diffCards.length));
+              if (diffCounter) diffCounter.textContent = `0${activeIdx + 1} / 06`;
+              diffCards.forEach((c, i) => c.classList.toggle('is-lit', i <= activeIdx));
+            }
+          });
+        }
+
+        diffCards.forEach((card, i) => {
+          if (isMobileView) {
+            gsap.from(card, {
+              y: 24, opacity: 0, duration: 0.55, ease: 'power2.out',
+              scrollTrigger: { trigger: card, start: 'top 88%', once: true }
+            });
+          } else {
+            const isRightCol = i % 2 === 1;
+            gsap.fromTo(card,
+              { y: isRightCol ? 68 : 36, rotateX: 8, opacity: 0.25 },
+              {
+                y: isRightCol ? -24 : -8, rotateX: 0, opacity: 1, ease: 'none',
+                scrollTrigger: { trigger: card, start: 'top 95%', end: 'top 35%', scrub: 0.5 }
+              }
+            );
+          }
+        });
+
+        // Proceso: línea de tiempo
+        const fill = document.getElementById('timeline-fill');
+        const steps = gsap.utils.toArray('.reveal-step');
+        if (fill) {
+          gsap.to(fill, {
+            width: '100%', ease: 'none',
+            scrollTrigger: {
+              trigger: '.timeline-wrap', start: 'top 78%', end: 'bottom 55%', scrub: 0.4,
+              onUpdate: (self) => {
+                const idx = Math.min(steps.length - 1, Math.floor(self.progress * steps.length));
+                steps.forEach((s, i) => s.classList.toggle('is-active', i <= idx));
+              }
+            }
+          });
+        }
+        gsap.from(steps, { y: 24, opacity: 0, duration: 0.62, stagger: 0.09, ease: 'power2.out', scrollTrigger: { trigger: '#timeline-steps', start: 'top 86%', once: true } });
+
+        // Planes y precios
+        gsap.from('.reveal-price', { y: 30, opacity: 0, duration: 0.7, stagger: 0.1, ease: 'power3.out', scrollTrigger: { trigger: '.pricing-grid', start: 'top 84%', once: true } });
+      });
+    })();
+  </script>
+</body>
+</html>
